@@ -6,15 +6,11 @@
 <title>MELBOOK — Draw Something | The Book of Melbourne</title>
 <meta name="description" content="MELBOOK is a free online drawing board by Loki Wong. Draw something, tell us who you are and how you are — leave a page in The Book of Melbourne, a collaborative art book by people from all around the world.">
 <link rel="canonical" href="https://melbook.online/">
-<link rel="icon" type="image/png" href="/favicon.png">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.json">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MELBOOK — Draw Something | The Book of Melbourne">
 <meta property="og:description" content="A free online drawing board. Draw something, tell us who you are and how you are — one page, one person, from all around the world.">
 <meta property="og:url" content="https://melbook.online/">
 <meta property="og:site_name" content="MELBOOK">
-<meta property="og:image" content="https://melbook.online/icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="MELBOOK — Draw Something | The Book of Melbourne">
 <meta name="twitter:description" content="A free online drawing board. Draw something, tell us who you are and how you are — one page, one person, from all around the world.">
@@ -29,170 +25,56 @@
   "inLanguage": "en"
 }
 </script>
-<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@700;900&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
-  html, body { height: 100%; overflow: hidden; }
-  body {
-    font-family: Georgia, 'Times New Roman', serif;
-    height: 100dvh;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    padding: 14px;
-    background: #e8e0d0 url("bg.jpg") center center / cover no-repeat;
-    color: #1a1a1a;
-  }
-  .window {
-    width: min(560px, 100%);
-    background: #fdfcf8;
-    border: 2px solid #1a6fd4;
-    border-radius: 10px 10px 6px 6px;
-    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
-    overflow: hidden;
-  }
-  .titlebar {
-    background: linear-gradient(180deg, #2b86f4 0%, #0661e3 55%, #0042b7 100%);
-    color: #fff;
-    height: 48px;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0 8px 0 16px;
-  }
-  .titlebar .brand {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-weight: bold;
-    font-size: 22px;
-    letter-spacing: 0.02em;
-    font-family: Tahoma, Arial, sans-serif;
-  }
-  .titlebar .brand img {
-    width: 30px;
-    height: 30px;
-    border-radius: 50%;
-    object-fit: cover;
-    flex-shrink: 0;
-  }
-  .titlebar .close-btn {
-    width: 34px;
-    height: 34px;
-    background: linear-gradient(#f2a08e, #db3b1e);
-    border: 1px solid #ffffff;
-    border-radius: 6px;
-    color: #fff;
-    font-size: 22px;
-    font-weight: bold;
-    line-height: 1;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    font-family: Tahoma, Arial, sans-serif;
-  }
-  .body { padding: 30px 24px 22px; text-align: center; }
-  .melbook-title {
-    font-family: Cinzel, Georgia, 'Times New Roman', serif;
-    font-weight: 900;
-    font-size: clamp(40px, 11vw, 56px);
-    letter-spacing: 0.08em;
-    color: #003a9e;
-    line-height: 1.1;
-  }
-  .buttons {
-    display: flex;
-    justify-content: center;
-    gap: 28px;
-    margin: 26px 0 20px;
-  }
-  .round-btn {
-    width: 110px;
-    height: 110px;
-    border-radius: 50%;
-    background: #ffffff;
-    border: 3px solid #e8e0d0;
-    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 0 0 2px #ffffff;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    cursor: pointer;
-    text-decoration: none;
-  }
-  .round-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), inset 0 0 0 2px #ffffff; }
-  .round-btn:active { transform: translateY(0); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 0 0 2px #ffffff; }
-  .round-btn svg { width: 62px; height: 62px; }
-  .slogan {
-    font-family: Cinzel, Georgia, 'Times New Roman', serif;
-    font-weight: 700;
-    font-size: clamp(20px, 5vw, 26px);
-    line-height: 1.55;
-    color: #003a9e;
-  }
-  .footer { margin-top: 22px; font-size: 14px; line-height: 1.5; }
-  .footer .rec { color: #003a9e; font-weight: bold; font-family: Tahoma, Arial, sans-serif; font-size: 13px; }
-  .footer .now { color: #1a1a1a; font-weight: bold; font-family: Tahoma, Arial, sans-serif; font-size: 13px; }
-  .footer .story { color: #666; font-size: 13px; margin-top: 2px; }
-  @media (max-width: 480px) {
-    .body { padding: 24px 16px 18px; }
-    .round-btn { width: 92px; height: 92px; }
-    .round-btn svg { width: 52px; height: 52px; }
-    .buttons { gap: 22px; margin: 20px 0 16px; }
-    .titlebar { height: 44px; }
-    .titlebar .brand { font-size: 19px; }
-    .titlebar .brand img { width: 26px; height: 26px; }
-  }
+  body { font-family: Georgia, 'Times New Roman', serif; background: #fdfcf8; color: #1a1a1a; line-height: 1.6; }
+  main { max-width: 640px; margin: 0 auto; padding: 64px 24px 48px; text-align: center; }
+  h1 { font-size: 64px; letter-spacing: 0.12em; font-weight: normal; }
+  .tagline { font-size: 20px; margin-top: 8px; }
+  .rule { width: 48px; border-top: 2px solid #1a1a1a; margin: 28px auto; }
+  p { font-size: 17px; margin: 16px 0; }
+  .cta { display: inline-block; margin: 28px 0 8px; padding: 16px 44px; background: #1a1a1a; color: #fdfcf8; text-decoration: none; font-size: 20px; letter-spacing: 0.05em; border-radius: 999px; }
+  .cta:hover { background: #333; }
+  .cta.secondary { background: transparent; color: #1a1a1a; border: 2px solid #1a1a1a; margin-top: 12px; }
+  .cta.secondary:hover { background: #1a1a1a; color: #fdfcf8; }
+  .free { font-size: 14px; color: #666; }
+  h2 { font-size: 24px; font-weight: normal; margin: 48px 0 8px; }
+  ol { list-style: none; margin: 16px 0; }
+  ol li { font-size: 17px; padding: 8px 0; }
+  ol li b { font-size: 20px; }
+  footer { margin-top: 56px; font-size: 14px; color: #666; }
+  footer a { color: #1a1a1a; }
+  @media (max-width: 480px) { h1 { font-size: 48px; } main { padding-top: 48px; } }
 </style>
 </head>
 <body>
-  <div class="window">
-    <div class="titlebar">
-      <span class="brand"><img src="/favicon.png" alt="m9lll6m">m9lll6m</span>
-      <span class="close-btn">&times;</span>
-    </div>
-    <div class="body">
-      <div class="melbook-title">MELBOOK</div>
-      <div class="buttons">
-        <a class="round-btn" href="https://melbook.online/draw.html" title="Start drawing" aria-label="Start drawing">
-          <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
-            <g transform="rotate(45 32 32)">
-              <rect x="25" y="5" width="14" height="9" fill="#e88a8a"/>
-              <rect x="25" y="14" width="14" height="5" fill="#9a9a9a"/>
-              <rect x="25" y="19" width="14" height="27" fill="#f7c948"/>
-              <rect x="25" y="19" width="5" height="27" fill="#e0a92e"/>
-              <polygon points="25,46 39,46 32,59" fill="#e8c39e"/>
-              <polygon points="30,52 34,52 32,59" fill="#333333"/>
-            </g>
-          </svg>
-        </a>
-        <a class="round-btn" href="https://melbook.online/gallery.html" title="View the gallery" aria-label="View the gallery">
-          <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
-            <defs>
-              <radialGradient id="ballGrad" cx="35%" cy="30%" r="80%">
-                <stop offset="0%" stop-color="#9fd0f7"/>
-                <stop offset="45%" stop-color="#3f8cf3"/>
-                <stop offset="100%" stop-color="#003a9e"/>
-              </radialGradient>
-            </defs>
-            <circle cx="32" cy="32" r="25" fill="url(#ballGrad)"/>
-            <ellipse cx="32" cy="32" rx="25" ry="10" fill="none" stroke="#bcd9f7" stroke-width="1.5" opacity="0.7"/>
-            <ellipse cx="32" cy="32" rx="10" ry="25" fill="none" stroke="#bcd9f7" stroke-width="1.5" opacity="0.7"/>
-            <ellipse cx="24" cy="20" rx="8" ry="5" fill="#ffffff" opacity="0.45" transform="rotate(-25 24 20)"/>
-          </svg>
-        </a>
-      </div>
-      <div class="slogan">
-        Draw something?<br>
-        Who are you?<br>
-        And how are you?
-      </div>
-      <div class="footer">
-        <div class="rec">Recording Melbourne &middot; 2026&ndash;27</div>
-        <div class="now">Offline &amp; online &mdash; happening now.</div>
-        <div class="story">Draw something. Become part of m9lll6m&rsquo;s Melbourne story.</div>
-      </div>
-    </div>
-  </div>
+<main>
+  <h1>MELBOOK</h1>
+  <p class="tagline">Draw something.</p>
+  <div class="rule"></div>
+  <p>MELBOOK is a free online drawing board — one page in <b>The Book of Melbourne</b>, a collaborative art book by people from all around the world.</p>
+  <p>Would you mind to draw me something?<br>Who are you, and how are you?</p>
+  <a class="cta" href="https://script.google.com/macros/s/AKfycbxiaNRj9zdNR--y9nTD_t8q-_iRZv5BVkrr0TmfBXkzinvnCuTgTxSMdxanbKiUWfdydw/exec">Start drawing &rarr;</a>
+  <br>
+  <a class="cta secondary" href="https://script.google.com/macros/s/AKfycbxE-IauhqtEsy6LJY4LaTJs46DNGm7g_jd0-HIh_8Xw2PJQll7lSLynst0LmuAax323/exec">View the gallery &rarr;</a>
+  <p class="free">Free &middot; No sign-up &middot; Just draw &middot; See everyone's pages in the 3D gallery</p>
+
+  <h2>How it works</h2>
+  <ol>
+    <li><b>1.</b> Press Start.</li>
+    <li><b>2.</b> Draw something — a line, a heart, anything.</li>
+    <li><b>3.</b> Tell us who you are and how you are.</li>
+  </ol>
+  <p>Your page joins the book, next to drawings from strangers and friends, from Melbourne and everywhere else.</p>
+
+  <h2>About MELBOOK</h2>
+  <p>MELBOOK began as a small drawing board in Melbourne: a shared notebook where anyone can leave a drawing and a few words. No likes, no feed — just one page each, collected into a book of the city and the people passing through it.</p>
+  <p>It is a work by artist Loki Wong, creator of <a href="https://m9lll6m.online/">m9lll6m</a>.</p>
+
+  <footer>
+    MELBOOK &middot; The Book of Melbourne &middot; by <a href="https://m9lll6m.online/">Loki Wong</a><br>
+    <a href="https://m9lll6m.online/">m9lll6m.online</a>
+  </footer>
+</main>
 </body>
 </html>
