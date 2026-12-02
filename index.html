@@ -6,11 +6,15 @@
 <title>MELBOOK — Draw Something | The Book of Melbourne</title>
 <meta name="description" content="MELBOOK is a free online drawing board by Loki Wong. Draw something, tell us who you are and how you are — leave a page in The Book of Melbourne, a collaborative art book by people from all around the world.">
 <link rel="canonical" href="https://melbook.online/">
+<link rel="icon" type="image/png" href="/favicon.png">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/manifest.json">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MELBOOK — Draw Something | The Book of Melbourne">
 <meta property="og:description" content="A free online drawing board. Draw something, tell us who you are and how you are — one page, one person, from all around the world.">
 <meta property="og:url" content="https://melbook.online/">
 <meta property="og:site_name" content="MELBOOK">
+<meta property="og:image" content="https://melbook.online/icon-512.png">
 <meta name="twitter:card" content="summary">
 <meta name="twitter:title" content="MELBOOK — Draw Something | The Book of Melbourne">
 <meta name="twitter:description" content="A free online drawing board. Draw something, tell us who you are and how you are — one page, one person, from all around the world.">
@@ -30,107 +34,127 @@
   * { box-sizing: border-box; margin: 0; padding: 0; }
   html, body { height: 100%; overflow: hidden; }
   body {
-    font-family: Tahoma, Arial, sans-serif;
-    background: #008080;
-    color: #1a1a1a;
+    font-family: Georgia, 'Times New Roman', serif;
     height: 100dvh;
     display: flex;
     align-items: center;
     justify-content: center;
-    padding: 16px;
+    padding: 14px;
+    background: #e8e0d0 url("bg.jpg") center center / cover no-repeat;
+    color: #1a1a1a;
   }
   .window {
     width: min(560px, 100%);
-    background: #ece9d8;
-    border: 2px solid;
-    border-color: #dfdfdf #0a0a0a #0a0a0a #dfdfdf;
-    box-shadow: 4px 4px 0 rgba(0, 0, 0, 0.35);
+    background: #fdfcf8;
+    border: 2px solid #1a6fd4;
+    border-radius: 10px 10px 6px 6px;
+    box-shadow: 0 10px 34px rgba(0, 0, 0, 0.45);
+    overflow: hidden;
   }
   .titlebar {
-    background: linear-gradient(90deg, #2b86f4 0%, #0661e3 20%, #0042b7 72%, #003a9e 100%);
+    background: linear-gradient(180deg, #2b86f4 0%, #0661e3 55%, #0042b7 100%);
     color: #fff;
-    height: 32px;
+    height: 48px;
     display: flex;
     align-items: center;
     justify-content: space-between;
-    padding: 3px 4px 3px 12px;
+    padding: 0 8px 0 16px;
+  }
+  .titlebar .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
     font-weight: bold;
-    font-size: 14px;
-    letter-spacing: 0.1em;
+    font-size: 22px;
+    letter-spacing: 0.02em;
+    font-family: Tahoma, Arial, sans-serif;
   }
-  .titlebar .win-btns { display: flex; gap: 2px; }
-  .titlebar .win-btn {
-    width: 22px; height: 20px;
-    background: #c0c0c0;
-    border: 1px solid;
-    border-color: #ffffff #808080 #808080 #ffffff;
-    color: #000;
-    font-size: 12px; font-weight: bold;
-    display: flex; align-items: center; justify-content: center;
-    line-height: 1;
+  .titlebar .brand img {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    object-fit: cover;
+    flex-shrink: 0;
   }
-  .titlebar .win-btn.close {
-    background: linear-gradient(#ed9f8f, #db3b1e);
+  .titlebar .close-btn {
+    width: 34px;
+    height: 34px;
+    background: linear-gradient(#f2a08e, #db3b1e);
+    border: 1px solid #ffffff;
+    border-radius: 6px;
     color: #fff;
-    border-color: #ffffff #7a1f0d #7a1f0d #ffffff;
+    font-size: 22px;
+    font-weight: bold;
+    line-height: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    font-family: Tahoma, Arial, sans-serif;
   }
-  .body { padding: 38px 28px 34px; text-align: center; }
-  .slogan {
+  .body { padding: 30px 24px 22px; text-align: center; }
+  .melbook-title {
     font-family: Cinzel, Georgia, 'Times New Roman', serif;
-    font-weight: 700;
-    font-size: clamp(26px, 6vw, 40px);
-    line-height: 1.5;
-    color: #1a1a1a;
+    font-weight: 900;
+    font-size: clamp(40px, 11vw, 56px);
+    letter-spacing: 0.08em;
+    color: #003a9e;
+    line-height: 1.1;
   }
-  .slogan .cta-line { color: #003a95; font-weight: 900; }
   .buttons {
     display: flex;
     justify-content: center;
     gap: 28px;
-    margin-top: 38px;
+    margin: 26px 0 20px;
   }
-  .icon-btn {
-    width: 104px; height: 96px;
-    background: #ece9d8;
-    border: 2px solid;
-    border-color: #ffffff #808080 #808080 #ffffff;
-    box-shadow: inset 1px 1px 0 #dfdfdf, inset -1px -1px 0 #0a0a0a;
-    display: flex; align-items: center; justify-content: center;
+  .round-btn {
+    width: 110px;
+    height: 110px;
+    border-radius: 50%;
+    background: #ffffff;
+    border: 3px solid #e8e0d0;
+    box-shadow: 0 6px 18px rgba(0, 0, 0, 0.28), inset 0 0 0 2px #ffffff;
+    display: flex;
+    align-items: center;
+    justify-content: center;
     cursor: pointer;
     text-decoration: none;
   }
-  .icon-btn:hover { background: #f4f2e4; }
-  .icon-btn:active {
-    border-color: #808080 #ffffff #ffffff #808080;
-    box-shadow: inset 1px 1px 0 #0a0a0a;
+  .round-btn:hover { transform: translateY(-2px); box-shadow: 0 10px 24px rgba(0, 0, 0, 0.32), inset 0 0 0 2px #ffffff; }
+  .round-btn:active { transform: translateY(0); box-shadow: 0 4px 12px rgba(0, 0, 0, 0.28), inset 0 0 0 2px #ffffff; }
+  .round-btn svg { width: 62px; height: 62px; }
+  .slogan {
+    font-family: Cinzel, Georgia, 'Times New Roman', serif;
+    font-weight: 700;
+    font-size: clamp(20px, 5vw, 26px);
+    line-height: 1.55;
+    color: #003a9e;
   }
-  .icon-btn svg { width: 58px; height: 58px; }
+  .footer { margin-top: 22px; font-size: 14px; line-height: 1.5; }
+  .footer .rec { color: #003a9e; font-weight: bold; font-family: Tahoma, Arial, sans-serif; font-size: 13px; }
+  .footer .now { color: #1a1a1a; font-weight: bold; font-family: Tahoma, Arial, sans-serif; font-size: 13px; }
+  .footer .story { color: #666; font-size: 13px; margin-top: 2px; }
   @media (max-width: 480px) {
-    .body { padding: 30px 18px 26px; }
-    .buttons { gap: 20px; margin-top: 30px; }
-    .icon-btn { width: 88px; height: 82px; }
-    .icon-btn svg { width: 50px; height: 50px; }
+    .body { padding: 24px 16px 18px; }
+    .round-btn { width: 92px; height: 92px; }
+    .round-btn svg { width: 52px; height: 52px; }
+    .buttons { gap: 22px; margin: 20px 0 16px; }
+    .titlebar { height: 44px; }
+    .titlebar .brand { font-size: 19px; }
+    .titlebar .brand img { width: 26px; height: 26px; }
   }
 </style>
 </head>
 <body>
   <div class="window">
     <div class="titlebar">
-      <span>MELBOOK</span>
-      <span class="win-btns">
-        <span class="win-btn">_</span>
-        <span class="win-btn">&#9634;</span>
-        <span class="win-btn close">&times;</span>
-      </span>
+      <span class="brand"><img src="/favicon.png" alt="m9lll6m">m9lll6m</span>
+      <span class="close-btn">&times;</span>
     </div>
     <div class="body">
-      <div class="slogan">
-        How are you?<br>
-        Who are you?<br>
-        <span class="cta-line">Let&rsquo;s draw something.</span>
-      </div>
+      <div class="melbook-title">MELBOOK</div>
       <div class="buttons">
-        <a class="icon-btn" href="https://melbook.online/draw.html" title="Start drawing" aria-label="Start drawing">
+        <a class="round-btn" href="https://melbook.online/draw.html" title="Start drawing" aria-label="Start drawing">
           <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
             <g transform="rotate(45 32 32)">
               <rect x="25" y="5" width="14" height="9" fill="#e88a8a"/>
@@ -142,7 +166,7 @@
             </g>
           </svg>
         </a>
-        <a class="icon-btn" href="https://melbook.online/gallery.html" title="View the gallery" aria-label="View the gallery">
+        <a class="round-btn" href="https://melbook.online/gallery.html" title="View the gallery" aria-label="View the gallery">
           <svg viewBox="0 0 64 64" role="img" aria-hidden="true">
             <defs>
               <radialGradient id="ballGrad" cx="35%" cy="30%" r="80%">
@@ -157,6 +181,16 @@
             <ellipse cx="24" cy="20" rx="8" ry="5" fill="#ffffff" opacity="0.45" transform="rotate(-25 24 20)"/>
           </svg>
         </a>
+      </div>
+      <div class="slogan">
+        Draw something?<br>
+        Who are you?<br>
+        And how are you?
+      </div>
+      <div class="footer">
+        <div class="rec">Recording Melbourne &middot; 2026&ndash;27</div>
+        <div class="now">Offline &amp; online &mdash; happening now.</div>
+        <div class="story">Draw something. Become part of m9lll6m&rsquo;s Melbourne story.</div>
       </div>
     </div>
   </div>
