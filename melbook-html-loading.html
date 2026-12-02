@@ -1,0 +1,1355 @@
+
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@800;900&family=Orbitron:wght@700;900&display=swap" rel="stylesheet" media="print" onload="this.media='all'">
+  <style>
+    :root {
+      --ui-scale: 1;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-touch-callout: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      position: fixed;
+      inset: 0;
+      background-color: #141619;
+      font-family: Tahoma, 'Trebuchet MS', sans-serif;
+    }
+
+    /* ================= 動態墨爾本之書背景牆 ================= */
+    #bgWall {
+      position: fixed;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 0;
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      grid-template-rows: repeat(2, minmax(0, 1fr));
+      overflow: hidden;
+      gap: 4px;
+      padding: 4px;
+      background: linear-gradient(180deg, #245edb 0%, #3f8cf3 48%, #7ac142 52%, #3a8a1e 100%);
+      transition: opacity 0.5s ease;
+    }
+
+    /* 如果只有 1 張背景圖時全螢幕鋪滿 */
+    #bgWall.single-bg {
+      display: block;
+      padding: 0;
+    }
+
+    .bg-tile {
+      width: 100%;
+      height: 100%;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      border-radius: 2px;
+    }
+
+    /* 背景微暗立體壓光層，突出前景 Windows XP 視窗 */
+    .bg-overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 1;
+      background: radial-gradient(circle at center, rgba(0,0,0,0.22) 0%, rgba(0,0,0,0.58) 100%);
+      pointer-events: none;
+    }
+
+    /* 主舞台：自動計算手機上下安全距離，並將視窗完美置中偏上 */
+    .viewport-stage {
+      position: relative;
+      z-index: 10;
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      padding-top: max(4vh, env(safe-area-inset-top, 16px));
+      padding-bottom: max(8vh, env(safe-area-inset-bottom, 24px));
+      padding-left: 12px;
+      padding-right: 12px;
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    /* ================= 緊湊彈出式通知小視窗 (Stage 1 & Stage 3) ================= */
+    .dialog-shell {
+      margin-top: 12vh;
+      width: 100%;
+      max-width: 450px;
+      display: flex;
+      flex-direction: column;
+      transform: scale(var(--ui-scale));
+      transform-origin: top center;
+    }
+
+    /* ================= 繪圖主視窗容器 (Stage 2) ================= */
+    .canvas-shell {
+      width: 100%;
+      max-width: 538px;
+      height: 100%;
+      max-height: 900px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* 平板 iPad 與 電腦螢幕自動微調尺寸 */
+    @media (min-width: 768px) and (min-height: 700px) {
+      #bgWall {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+      }
+      .viewport-stage {
+        justify-content: center;
+        padding-top: 2vh;
+        padding-bottom: 6vh;
+      }
+      .dialog-shell {
+        margin-top: 0;
+        max-width: 500px;
+      }
+      .canvas-shell {
+        max-width: 600px;
+        max-height: 975px;
+      }
+    }
+
+    /* ================= 正宗 WINDOWS XP LUNA 視窗外框 ================= */
+    .xp-window {
+      width: 100%;
+      height: 100%;
+      background: #ece9d8;
+      border-top: 3px solid #0855dd;
+      border-left: 3px solid #0048cc;
+      border-right: 3px solid #00309c;
+      border-bottom: 3px solid #00309c;
+      border-radius: 9px 9px 4px 4px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.78), inset 0 0 0 1px #ffffff;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* XP 經典皇家藍立體頂欄 */
+    .xp-titlebar {
+      height: 48px;
+      background: linear-gradient(180deg,
+        #3c95ff 0%,
+        #0055ea 12%,
+        #0048d0 50%,
+        #0058ee 88%,
+        #0038a8 100%);
+      padding: 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #002277;
+      box-shadow: inset 0 1px 1px rgba(255,255,255,0.75);
+      flex-shrink: 0;
+    }
+
+    .xp-title-text {
+      font-family: 'Trebuchet MS', Tahoma, sans-serif;
+      font-weight: bold;
+      font-size: 19px;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 1px 1px 2px #00195c;
+    }
+
+    /* XP 經典紅色關閉按鈕 */
+    .xp-close-btn {
+      width: 26px;
+      height: 26px;
+      border-radius: 4px;
+      border: 1px solid #ffffff;
+      background: linear-gradient(135deg, #f99077 0%, #e04323 45%, #b91d05 100%);
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.6), 0 1px 2px rgba(0,0,0,0.4);
+      color: #ffffff;
+      font-weight: 900;
+      font-size: 20px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+    }
+    .xp-close-btn:active {
+      background: linear-gradient(135deg, #b91d05 0%, #e04323 100%);
+      transform: translate(1px, 1px);
+    }
+
+    /* XP 標準米白微凸按鈕 */
+    .xp-btn {
+      background: linear-gradient(180deg, #ffffff 0%, #f3f1e6 50%, #dfdcc9 100%);
+      border: 1px solid #003c74;
+      border-radius: 4px;
+      box-shadow: inset 0 1px 0 #ffffff, 0 1px 1px rgba(0,0,0,0.15);
+      color: #111111;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      padding: 0;
+      transition: all 0.06s;
+    }
+    .xp-btn:active {
+      background: #dfdcc9;
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.35);
+      transform: translate(1px, 1px);
+    }
+
+    /* ================= STAGE 1: 緊湊彈出小視窗內容 ================= */
+    .xp-dialog-body {
+      margin: 8px;
+      background: #ffffff;
+      border-top: 2px solid #7f9db9;
+      border-left: 2px solid #7f9db9;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.12);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 24px;
+      padding: 28px 20px 24px;
+      cursor: pointer;
+    }
+
+    /* MELBOOK 書本襯線主標題 */
+    .melbook-logo-title {
+      font-family: 'Cinzel', Georgia, serif;
+      font-weight: 900;
+      font-size: 45px;
+      letter-spacing: 5px;
+      color: #003399;
+      margin: 0;
+      text-shadow: 2px 2px 0px #d4e3fc;
+    }
+
+    /* XP 經典綠色 Start 質感圓鈕 */
+    .xp-start-orb {
+      width: 110px;
+      height: 110px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 30% 25%, #88e060 0%, #3ca628 55%, #1d7010 100%);
+      border: 3px solid #ffffff;
+      box-shadow: 
+        0 8px 20px rgba(0, 50, 0, 0.38),
+        0 0 0 3px #298218,
+        inset 0 3px 6px rgba(255,255,255,0.65);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .xp-start-orb:active {
+      transform: scale(0.93);
+    }
+
+    /* m9lll6m 科技感字體 */
+    .brand-id-badge {
+      font-family: 'Orbitron', monospace;
+      font-weight: 900;
+      font-size: 16px;
+      letter-spacing: 5px;
+      color: #333333;
+      background: #ece9d8;
+      padding: 6px 16px 6px 21px;
+      border: 1px solid #aca899;
+      border-radius: 4px;
+      box-shadow: inset 1px 1px 0 #ffffff;
+      text-transform: lowercase;
+    }
+
+    /* ================= STAGE 2: 繪圖區與工具列 ================= */
+    .xp-input-bar {
+      padding: 7px 8px;
+      background: #ece9d8;
+      border-bottom: 1px solid #aca899;
+      display: flex;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .xp-field {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      background: #ffffff;
+      border: 2px solid #7f9db9;
+      box-shadow: inset 1px 1px 2px rgba(0,0,0,0.12);
+      padding: 4px 8px;
+      height: 50px;
+      min-width: 0;
+    }
+    .xp-field:focus-within {
+      border-color: #0055ea;
+    }
+    .xp-field input {
+      width: 100%;
+      border: none;
+      outline: none;
+      background: transparent;
+      font-size: 20px;
+      font-weight: bold;
+      color: #000000;
+      font-family: Tahoma, sans-serif;
+    }
+
+    /* 100% 純白畫紙凹槽 */
+    .xp-canvas-container {
+      flex: 1;
+      margin: 5px 8px;
+      position: relative;
+      background: #ffffff;
+      border-top: 2px solid #716f64;
+      border-left: 2px solid #716f64;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      box-shadow: inset 1px 1px 3px rgba(0,0,0,0.2);
+      overflow: hidden;
+    }
+
+    #drawCanvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      background: #ffffff;
+      touch-action: none;
+      cursor: crosshair;
+    }
+
+    /* 底部 XP 工具控制面板 */
+    .xp-toolbar {
+      padding: 7px 8px 9px;
+      background: #ece9d8;
+      border-top: 1px solid #ffffff;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* 第一排：8 種顏色均勻自適應排列 */
+    .xp-color-row {
+      display: grid;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 6px;
+      align-items: center;
+    }
+
+    .xp-swatch {
+      width: 100%;
+      height: 42px;
+      border-radius: 4px;
+      border-top: 2px solid #716f64;
+      border-left: 2px solid #716f64;
+      border-right: 2px solid #ffffff;
+      border-bottom: 2px solid #ffffff;
+      cursor: pointer;
+      padding: 0;
+      transition: transform 0.08s, box-shadow 0.08s;
+    }
+
+    .swatch-selected {
+      outline: 2.5px solid #0055ea !important;
+      outline-offset: 1px;
+      transform: translateY(-2px) scale(1.06);
+      box-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+      z-index: 2;
+    }
+
+    /* 第二排：粗幼度 + 復原/橡皮/清空 + 上載 */
+    .xp-tool-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .xp-group {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .xp-size-btn {
+      width: 42px;
+      height: 45px;
+    }
+
+    .dot-preview {
+      background: #111111;
+      border-radius: 50%;
+      display: block;
+    }
+
+    .btn-depressed {
+      background: #d4d0c0 !important;
+      border: 2px solid #0055ea !important;
+      box-shadow: inset 1px 1px 3px rgba(0, 0, 0, 0.35) !important;
+    }
+
+    .xp-action-icon {
+      width: 45px;
+      height: 45px;
+    }
+
+    .xp-upload-btn {
+      flex: 1;
+      height: 45px;
+      background: linear-gradient(180deg, #6fd649 0%, #3ca628 50%, #277d16 100%);
+      border: 1px solid #155209;
+      border-radius: 4px;
+      box-shadow: inset 0 1px 0 rgba(255,255,255,0.65), 0 1px 2px rgba(0,0,0,0.25);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      cursor: pointer;
+    }
+    .xp-upload-btn:active {
+      background: linear-gradient(180deg, #277d16 0%, #3ca628 100%);
+      transform: translate(1px, 1px);
+    }
+
+    .error-shake {
+      animation: shakeAnim 0.35s ease;
+
+      background: #fee2e2 !important;
+      border-color: #dc2626 !important;
+    }
+    @keyframes shakeAnim {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-7px); }
+      75% { transform: translateX(7px); }
+    }
+    @keyframes spinAnim {
+      to { transform: rotate(360deg); }
+    }
+    .spin-icon {
+      animation: spinAnim 1s linear infinite;
+    }
+
+    /* MELBOOK 2026: 25% larger controls, responsive without clipping */
+    .dialog-shell { transform: none; width: min(100%, 450px); }
+    .canvas-shell { width: min(100%, 538px); min-height: 0; }
+    .viewport-stage { min-height: 0; }
+    .xp-titlebar { min-height: 48px; }
+    .xp-dialog-body { gap: clamp(12px, 3vh, 30px); padding: clamp(16px, 3vh, 35px) 16px; }
+    .xp-input-bar { gap: 7px; }
+    .xp-field { min-width: 0; padding: 4px 6px; }
+    .xp-field input { min-width: 0; font-size: clamp(16px, 4vw, 20px); }
+    .xp-toolbar { gap: 8px; }
+    .xp-tool-row { flex-wrap: nowrap; }
+    .xp-group { min-width: 0; }
+    .xp-upload-btn { min-width: 44px; }
+    @media (max-width: 767px) {
+      .viewport-stage { padding: max(12px, env(safe-area-inset-top)) 8px max(12px, env(safe-area-inset-bottom)); }
+      .dialog-shell { margin-top: clamp(12px, 8vh, 80px); }
+      .canvas-shell { height: 100%; max-height: none; }
+      .melbook-logo-title { font-size: clamp(30px, 9vw, 45px); letter-spacing: 3px; }
+      .xp-input-bar { padding: 7px 5px; gap: 4px; }
+      .xp-field { height: 46px; }
+      .xp-field input { font-size: 16px; }
+      .xp-size-btn { width: clamp(30px, 9vw, 42px); }
+      .xp-action-icon { width: clamp(30px, 9vw, 45px); }
+      .xp-toolbar { padding: 7px 5px; }
+      .xp-color-row { gap: 4px; }
+      #bgWall { grid-template-columns: repeat(2, minmax(0, 1fr)); grid-template-rows: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-height: 650px) {
+      .dialog-shell { margin-top: 0; }
+      .xp-dialog-body { gap: 12px; padding: 12px; }
+      .xp-start-orb { width: 76px; height: 76px; }
+    }
+
+    /* 單張全屏背景、嵌入式品牌標誌、播放按鈕動效 */
+    #bgWall { display: block; padding: 0; }
+    #bgWall .bg-tile { position: absolute; inset: 0; border-radius: 0; }
+    .brand-logo-image { display: block; width: min(48%, 147px); height: auto; max-height: 53px; object-fit: contain; }
+    .xp-start-orb { animation: melbookPulse 2.4s ease-in-out infinite; will-change: transform; }
+    .xp-start-orb svg { width: 62px; height: 62px; margin-left: 7px !important; }
+    .xp-start-orb:hover { animation-play-state: paused; transform: scale(1.08); }
+    .xp-start-orb:active { animation-play-state: paused; transform: scale(0.96); }
+    @keyframes melbookPulse {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.055); }
+    }
+    @media (max-height: 650px) { .xp-start-orb svg { width: 46px; height: 46px; } }
+    @media (prefers-reduced-motion: reduce) { .xp-start-orb { animation: none; } }
+
+    /* V5: 白色品牌標誌置於第一頁標題欄；原標誌位置改為邀請語 */
+    #stage1 .xp-titlebar { min-height: 44px; height: 44px; }
+    #stage1 .xp-title-text { display: flex; align-items: center; min-width: 0; }
+    .titlebar-brand-logo { display: block; width: auto; height: 24px; max-width: min(180px, 56vw); object-fit: contain; object-position: left center; }
+    .melbook-slogan { margin: 0; max-width: 100%; font-family: 'Trebuchet MS', Tahoma, sans-serif; font-size: clamp(15px, 3.8vw, 19px); font-weight: 700; line-height: 1.35; color: #003399; text-align: center; }
+
+    /* V6: larger windows and drawing interface, with responsive viewport limits */
+    *, *::before, *::after { box-sizing: border-box; }
+    .dialog-shell { width: min(100%, 540px); max-width: 540px; }
+    .canvas-shell { width: min(100%, 646px); max-width: 646px; max-height: min(100%, 1080px); }
+    @media (min-width: 768px) and (min-height: 700px) {
+      .dialog-shell { max-width: 600px; }
+      .canvas-shell { max-width: 720px; max-height: min(100%, 1080px); }
+    }
+    .xp-title-text { font-size: 22px; }
+    .xp-titlebar { min-height: 56px; }
+    #stage1 .xp-titlebar { height: 53px; min-height: 53px; }
+    .xp-dialog-body { padding: clamp(19px, 3.6vh, 42px) 20px; gap: clamp(14px, 3.6vh, 36px); }
+    .melbook-logo-title { font-size: clamp(38px, 7vw, 58px); }
+    .melbook-slogan { font-size: clamp(18px, 4vw, 23px); }
+    .titlebar-brand-logo { height: 19.2px; max-width: min(144px, 45vw); }
+    .xp-input-bar { min-height: 59px; }
+    .xp-field { min-height: 48px; }
+    .xp-field input { font-size: clamp(17px, 3vw, 22px); }
+    .xp-toolbar { min-height: 68px; }
+    .xp-color-row { min-height: 43px; }
+    @media (max-width: 767px) {
+      .viewport-stage { padding-left: 5px; padding-right: 5px; }
+      .dialog-shell { width: 100%; margin-top: clamp(8px, 5vh, 50px); }
+      .canvas-shell { width: 100%; height: 100%; max-height: 100%; }
+      .xp-title-text { font-size: 20px; }
+      .xp-dialog-body { padding: clamp(14px, 3vh, 28px) 12px; }
+      .melbook-logo-title { font-size: clamp(36px, 10vw, 54px); }
+      .xp-toolbar { min-height: 60px; }
+      .xp-input-bar { min-height: 54px; }
+      .xp-field { min-height: 45px; }
+      .xp-field input { font-size: 16px; }
+    }
+    @media (max-height: 650px) {
+      .xp-dialog-body { gap: 12px; padding: 12px; }
+      .canvas-shell { max-height: 100%; }
+    }
+
+    /* MELBOOK project footnote — stays inside each window */
+    .melbook-project-note {
+      flex: 0 0 auto;
+      padding: 9px 15px 10px;
+      background: #ece9d8;
+      border-top: 1px solid #c7c3b5;
+      color: #46516a;
+      font-family: 'Trebuchet MS', Tahoma, sans-serif;
+      text-align: right;
+      font-size: clamp(10px, 1.8vw, 12px);
+      line-height: 1.35;
+      letter-spacing: .01em;
+    }
+    .melbook-project-note .project-line { font-weight: 700; color: #003399; }
+    .melbook-project-note .project-status { font-weight: 700; }
+    .melbook-project-note .project-invite { opacity: .85; }
+    @media (max-width: 520px) {
+      .melbook-project-note { padding: 6px 10px 7px; font-size: 10px; line-height: 1.25; }
+    }
+    /* ================= Loading 畫面：logo 旋轉，等背景 load 好先一齊出現 ================= */
+    #loadingOverlay {
+      position: fixed;
+      inset: 0;
+      z-index: 9999;
+      background: #141619;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 20px;
+      opacity: 1;
+      transition: opacity 0.5s ease;
+    }
+    #loadingOverlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    #loadingOverlay .loading-logo {
+      width: 120px;
+      height: 120px;
+      object-fit: contain;
+      animation: loadingSpin 1.6s linear infinite;
+    }
+    #loadingOverlay .loading-word {
+      font-family: Tahoma, Arial, sans-serif;
+      font-size: 15px;
+      letter-spacing: 0.45em;
+      text-indent: 0.45em;
+      color: #ece9d8;
+    }
+    @keyframes loadingSpin {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+</style>
+</head>
+<body>
+
+  <!-- Loading 畫面：等背景圖 load 好先同畫板一齊出現 -->
+  <div id="loadingOverlay">
+    <img class="loading-logo" id="loadingLogo" alt="m9lll6m" draggable="false">
+    <div class="loading-word">MELBOOK</div>
+  </div>
+
+  <!-- 背景圖片牆與微暗濾鏡 -->
+  <div id="bgWall"></div>
+  <div class="bg-overlay"></div>
+
+  <div class="viewport-stage">
+    <!-- ==================== STAGE 1: 彈出式緊湊通知小視窗 ==================== -->
+    <div id="stage1" class="dialog-shell">
+      <div class="xp-window">
+        <div class="xp-titlebar">
+
+          
+<span class="xp-title-text"><img class="titlebar-brand-logo" src="data:image/png;base64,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" alt="m9lll6m" draggable="false"></span>
+
+          <button type="button" id="topEnterBtn" class="xp-close-btn">✕</button>
+        </div>
+
+        <div id="heroTouchArea" class="xp-dialog-body">
+          <h1 class="melbook-logo-title">MELBOOK</h1>
+
+          <button type="button" id="mainPlayBtn" class="xp-start-orb" aria-label="Start">
+            <svg width="44" height="44" viewBox="0 0 24 24" fill="currentColor" style="margin-left:4px;">
+              <path d="M8 5v14l11-7z"/>
+            </svg>
+          </button>
+
+          <p class="melbook-slogan">
+            Draw something
+            <span id="sloganEmoji" aria-hidden="true">🎨</span>
+          </p>
+        </div>
+
+        <footer class="melbook-project-note" aria-label="About the MELBOOK project">
+          <div class="project-line">Recording Melbourne · 2026–27</div>
+          <div class="project-status">Offline &amp; online — happening now.</div>
+          <div class="project-invite">Draw something. Become part of m9lll6m’s Melbourne story.</div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- STAGE 2: DRAWING WINDOW -->
+    <div id="stage2" class="canvas-shell hidden">
+      <div class="xp-window">
+
+        <div class="xp-titlebar">
+          <button type="button" id="backToStage1Btn" class="xp-btn" style="width:34px;height:24px;font-weight:bold;">←</button>
+          <span class="xp-title-text">MELBOOK</span>
+          <div style="width:34px;"></div>
+        </div>
+
+        <div class="xp-input-bar">
+          <div id="nameWrap" class="xp-field">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#003399" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" style="margin-right:6px;flex-shrink:0;">
+              <path d="M12 20h9"/>
+              <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/>
+            </svg>
+            <span style="color:#dc2626;font-weight:900;margin-right:3px;">*</span>
+            <input id="signerName" type="text" autocomplete="off">
+          </div>
+
+          <div class="xp-field">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#e1306c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="margin-right:5px;flex-shrink:0;">
+              <rect x="2" y="2" width="20" height="20" rx="5" ry="5"></rect>
+              <path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"></path>
+              <line x1="17.5" y1="6.5" x2="17.51" y2="6.5"></line>
+            </svg>
+            <span style="color:#666;font-weight:900;font-size:13px;margin-right:2px;">@</span>
+            <input id="igHandle" type="text" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="xp-canvas-container">
+          <canvas id="drawCanvas"></canvas>
+        </div>
+
+        <div class="xp-toolbar">
+          <div class="xp-color-row">
+            <button type="button" class="xp-swatch swatch-selected" data-color="#111111" style="background-color:#111111;"></button>
+            <button type="button" class="xp-swatch" data-color="#dc2626" style="background-color:#dc2626;"></button>
+            <button type="button" class="xp-swatch" data-color="#f97316" style="background-color:#f97316;"></button>
+            <button type="button" class="xp-swatch" data-color="#eab308" style="background-color:#eab308;"></button>
+            <button type="button" class="xp-swatch" data-color="#16a34a" style="background-color:#16a34a;"></button>
+            <button type="button" class="xp-swatch" data-color="#0055ea" style="background-color:#0055ea;"></button>
+            <button type="button" class="xp-swatch" data-color="#9333ea" style="background-color:#9333ea;"></button>
+            <button type="button" class="xp-swatch" data-color="#ffffff" style="background-color:#ffffff;"></button>
+          </div>
+
+          <div class="xp-tool-row">
+            <div class="xp-group">
+              <button type="button" class="xp-btn xp-size-btn" data-size="2">
+                <span class="dot-preview" style="width:4px;height:4px;"></span>
+              </button>
+              <button type="button" class="xp-btn xp-size-btn btn-depressed" data-size="5">
+                <span class="dot-preview" style="width:8px;height:8px;"></span>
+              </button>
+              <button type="button" class="xp-btn xp-size-btn" data-size="11">
+                <span class="dot-preview" style="width:13px;height:13px;"></span>
+              </button>
+            </div>
+
+            <div class="xp-group">
+              <button type="button" id="undoBtn" class="xp-btn xp-action-icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#003399" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 7v6h6"/>
+                  <path d="M21 17a9 9 0 0 0-9-9 9 9 0 0 0-6 2.3L3 13"/>
+                </svg>
+              </button>
+
+              <button type="button" id="eraserBtn" class="xp-btn xp-action-icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#212529" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21H7z"/>
+                  <path d="M22 21H7"/>
+                  <path d="m5 11 9 9"/>
+                </svg>
+              </button>
+
+              <button type="button" id="clearBtn" class="xp-btn xp-action-icon">
+                <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="#b91c1c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 6h18"/>
+                  <path d="M19 6v14c0 1-1 2-2 2H7c-1 0-2-1-2-2V6"/>
+                  <path d="M8 6V4c0-1 1-2 2-2h4c1 0 2 1 2 2v2"/>
+                </svg>
+              </button>
+            </div>
+
+            <button type="button" id="submitBtn" class="xp-upload-btn">
+              <svg id="uploadSvg" width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/>
+                <path d="M12 12v9"/>
+                <path d="m16 16-4-4-4 4"/>
+              </svg>
+              <svg id="spinnerSvg" class="spin-icon hidden" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round">
+                <path d="M21 12a9 9 0 1 1-6.219-8.56"/>
+              </svg>
+            </button>
+          </div>
+        </div>
+
+        <footer class="melbook-project-note" aria-label="About the MELBOOK project">
+          <div class="project-line">Recording Melbourne · 2026–27</div>
+          <div class="project-status">Offline &amp; online — happening now.</div>
+          <div class="project-invite">Draw something. Become part of m9lll6m’s Melbourne story.</div>
+        </footer>
+      </div>
+    </div>
+
+    <!-- STAGE 3: UPLOAD SUCCESS -->
+    <div id="stage3" class="dialog-shell hidden">
+      <div class="xp-window">
+        <div class="xp-titlebar">
+          <span class="xp-title-text">MELBOOK</span>
+          <div style="width:26px;"></div>
+        </div>
+
+        <div class="xp-dialog-body" style="cursor:default;">
+          <div style="
+            width:88px;
+            height:88px;
+            border-radius:50%;
+            background:linear-gradient(180deg,#80e65b,#26921b);
+            border:3px solid white;
+            box-shadow:0 0 0 3px #298218,0 8px 18px rgba(0,0,0,.22);
+            display:flex;
+            align-items:center;
+            justify-content:center;
+            color:white;
+            font-size:56px;
+            font-weight:bold;
+          ">✓</div>
+
+          <h2 style="
+            margin:0;
+            color:#003399;
+            font-family:Tahoma,sans-serif;
+            font-size:25px;
+            text-align:center;
+          ">Drawing Uploaded!</h2>
+
+          <button
+            type="button"
+            id="drawAgainBtn"
+            class="xp-btn"
+            style="
+              width:85%;
+              max-width:280px;
+              height:58px;
+              font-size:21px;
+              font-weight:bold;
+              color:#003399;
+            "
+          >
+            Draw Again ↻
+          </button>
+        </div>
+
+        <footer class="melbook-project-note">
+          <div class="project-line">Recording Melbourne · 2026–27</div>
+          <div class="project-status">Offline &amp; online — happening now.</div>
+          <div class="project-invite">
+            Draw something. Become part of m9lll6m’s Melbourne story.
+          </div>
+        </footer>
+      </div>
+    </div>
+
+  </div><!-- end viewport-stage -->
+
+  <script>
+    "use strict";
+
+    // Loading logo: reuse the titlebar's embedded m9lll6m logo
+    // (same base64, no extra fetch) so it spins from the first paint.
+    (function setLoadingLogo() {
+      var titleLogo = document.querySelector('.titlebar-brand-logo');
+      var loadingLogo = document.getElementById('loadingLogo');
+      if (titleLogo && loadingLogo && titleLogo.src) {
+        loadingLogo.src = titleLogo.src;
+      }
+    })();
+
+    // Loading overlay: covers the board until the background image is
+    // in place, so the window and background appear together (like the
+    // m9lll6m game's spinning-logo loading screen). Fades out, then
+    // hides completely. hideLoadingOverlay() is idempotent — call it
+    // from every exit path so the board can never get stuck behind it.
+    var loadingOverlayHidden = false;
+    function hideLoadingOverlay() {
+      if (loadingOverlayHidden) return;
+      loadingOverlayHidden = true;
+      var overlay = document.getElementById('loadingOverlay');
+      if (!overlay) return;
+      overlay.classList.add('hidden');
+      window.setTimeout(function() {
+        overlay.style.display = 'none';
+      }, 500);
+    }
+    // Hard safety net: show the board no matter what after 10 seconds.
+    window.setTimeout(hideLoadingOverlay, 10000);
+
+    // Background loads independently from the drawing interface.
+    // Failure does not prevent visitors from drawing.
+    (function loadMelbookBackground() {
+      var bgWall = document.getElementById('bgWall');
+
+      if (
+        typeof google === 'undefined' ||
+        !google.script ||
+        !google.script.run
+      ) {
+        hideLoadingOverlay();
+        return;
+      }
+
+      function requestBackground() {
+        google.script.run
+          .withSuccessHandler(function(url) {
+            if (
+              typeof url !== 'string' ||
+              !/^data:image\//i.test(url)
+            ) {
+              hideLoadingOverlay();
+              return;
+            }
+
+            var image = new Image();
+            image.decoding = 'async';
+
+            image.onload = function() {
+              var tile = document.createElement('div');
+              tile.className = 'bg-tile';
+              tile.style.backgroundImage =
+                'url(' + JSON.stringify(url) + ')';
+
+              bgWall.classList.add('single-bg');
+              bgWall.replaceChildren(tile);
+              hideLoadingOverlay();
+            };
+
+            image.onerror = function() {
+              console.warn('Background image failed to decode');
+              hideLoadingOverlay();
+            };
+
+            image.src = url;
+          })
+          .withFailureHandler(function(error) {
+            console.warn('Background unavailable:', error);
+            hideLoadingOverlay();
+          })
+          .getRandomBackgroundImage();
+      }
+
+      if ('requestIdleCallback' in window) {
+        window.requestIdleCallback(requestBackground, {
+          timeout: 1500
+        });
+      } else {
+        window.setTimeout(requestBackground, 150);
+      }
+    })();
+
+    // Random emoji for the welcome message.
+    (function setRandomEmoji() {
+      var emojis = [
+        '🎨', '✏️', '🌈', '💫', '🌻',
+        '🦋', '🌏', '✨', '🎭', '💛'
+      ];
+
+      var target = document.getElementById('sloganEmoji');
+
+      if (target) {
+        target.textContent =
+          emojis[Math.floor(Math.random() * emojis.length)];
+      }
+    })();
+
+    // Main interface references.
+    var stage1 = document.getElementById('stage1');
+    var stage2 = document.getElementById('stage2');
+    var stage3 = document.getElementById('stage3');
+
+    var canvas = document.getElementById('drawCanvas');
+    var ctx = canvas.getContext('2d', {
+      willReadFrequently: false
+    });
+
+    var signerName = document.getElementById('signerName');
+    var igInput = document.getElementById('igHandle');
+    var submitBtn = document.getElementById('submitBtn');
+
+    var historyStack = [];
+    var currentColor = '#111111';
+    var currentSize = 5;
+    var eraserMode = false;
+    var drawing = false;
+    var hasDrawing = false;
+    var uploading = false;
+
+    function showStage(number) {
+      stage1.classList.toggle('hidden', number !== 1);
+      stage2.classList.toggle('hidden', number !== 2);
+      stage3.classList.toggle('hidden', number !== 3);
+    }
+
+    function clearCanvasPixels() {
+      ctx.save();
+      ctx.setTransform(1, 0, 0, 1, 0, 0);
+      ctx.fillStyle = '#ffffff';
+      ctx.fillRect(0, 0, canvas.width, canvas.height);
+      ctx.restore();
+    }
+
+    function initCanvas() {
+      var bounds = canvas.getBoundingClientRect();
+
+      if (!bounds.width || !bounds.height) {
+        return;
+      }
+
+      var pixelRatio = Math.min(
+        window.devicePixelRatio || 1,
+        2
+      );
+
+      canvas.width = Math.max(
+        1,
+        Math.round(bounds.width * pixelRatio)
+      );
+
+      canvas.height = Math.max(
+        1,
+        Math.round(bounds.height * pixelRatio)
+      );
+
+      ctx.setTransform(
+        pixelRatio, 0,
+        0, pixelRatio,
+        0, 0
+      );
+
+      clearCanvasPixels();
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+    }
+
+    function enterDrawing() {
+      showStage(2);
+
+      window.requestAnimationFrame(function() {
+        initCanvas();
+        historyStack = [];
+        hasDrawing = false;
+      });
+    }
+
+    document.getElementById('mainPlayBtn')
+      .addEventListener('click', enterDrawing);
+
+    document.getElementById('heroTouchArea')
+      .addEventListener('click', function(event) {
+        if (event.target.closest('button')) return;
+        enterDrawing();
+      });
+
+    document.getElementById('topEnterBtn')
+      .addEventListener('click', enterDrawing);
+
+    document.getElementById('backToStage1Btn')
+      .addEventListener('click', function() {
+        if (uploading) return;
+        showStage(1);
+      });
+
+    // Save undo history as ImageData rather than PNG strings.
+    function saveHistory() {
+      if (!canvas.width || !canvas.height) return;
+
+      if (historyStack.length >= 12) {
+        historyStack.shift();
+      }
+
+      historyStack.push(
+        ctx.getImageData(
+          0, 0,
+          canvas.width,
+          canvas.height
+        )
+      );
+    }
+
+    function getCanvasPoint(event) {
+      var rect = canvas.getBoundingClientRect();
+
+      return {
+        x: event.clientX - rect.left,
+        y: event.clientY - rect.top
+      };
+    }
+
+    function beginStroke(event) {
+      if (uploading) return;
+
+      event.preventDefault();
+
+      if (canvas.setPointerCapture) {
+        canvas.setPointerCapture(event.pointerId);
+      }
+
+      saveHistory();
+
+      drawing = true;
+      hasDrawing = true;
+
+      var point = getCanvasPoint(event);
+
+      ctx.beginPath();
+      ctx.moveTo(point.x, point.y);
+
+      ctx.strokeStyle = eraserMode
+        ? '#ffffff'
+        : currentColor;
+
+      ctx.lineWidth = eraserMode
+        ? currentSize * 4
+        : currentSize;
+
+      ctx.lineCap = 'round';
+      ctx.lineJoin = 'round';
+
+      // Draw a dot even for a single tap.
+      ctx.lineTo(point.x + 0.01, point.y + 0.01);
+      ctx.stroke();
+    }
+
+    function moveStroke(event) {
+      if (!drawing || uploading) return;
+
+      event.preventDefault();
+
+      var point = getCanvasPoint(event);
+
+      ctx.lineTo(point.x, point.y);
+      ctx.stroke();
+    }
+
+    function endStroke(event) {
+      if (!drawing) return;
+
+      drawing = false;
+      ctx.closePath();
+
+      if (
+        event &&
+        canvas.releasePointerCapture &&
+        canvas.hasPointerCapture &&
+        canvas.hasPointerCapture(event.pointerId)
+      ) {
+        canvas.releasePointerCapture(event.pointerId);
+      }
+    }
+
+    canvas.addEventListener('pointerdown', beginStroke);
+    canvas.addEventListener('pointermove', moveStroke);
+    canvas.addEventListener('pointerup', endStroke);
+    canvas.addEventListener('pointercancel', endStroke);
+    canvas.addEventListener('lostpointercapture', function() {
+      drawing = false;
+    });
+
+    // Color selection.
+    document.querySelectorAll('.xp-swatch')
+      .forEach(function(button) {
+        button.addEventListener('click', function() {
+          document.querySelectorAll('.xp-swatch')
+            .forEach(function(item) {
+              item.classList.remove('swatch-selected');
+            });
+
+          button.classList.add('swatch-selected');
+
+          currentColor = button.dataset.color;
+          eraserMode = false;
+
+          document.getElementById('eraserBtn')
+            .classList.remove('btn-depressed');
+        });
+      });
+
+    // Brush sizes.
+    document.querySelectorAll('.xp-size-btn')
+      .forEach(function(button) {
+        button.addEventListener('click', function() {
+          document.querySelectorAll('.xp-size-btn')
+            .forEach(function(item) {
+              item.classList.remove('btn-depressed');
+            });
+
+          button.classList.add('btn-depressed');
+
+          currentSize = Number(button.dataset.size) || 5;
+        });
+      });
+
+    // Eraser.
+    document.getElementById('eraserBtn')
+      .addEventListener('click', function() {
+        eraserMode = !eraserMode;
+
+        this.classList.toggle(
+          'btn-depressed',
+          eraserMode
+        );
+      });
+
+    // Undo.
+    document.getElementById('undoBtn')
+      .addEventListener('click', function() {
+        if (uploading || !historyStack.length) return;
+
+        var previous = historyStack.pop();
+
+        ctx.putImageData(previous, 0, 0);
+
+        hasDrawing = historyStack.length > 0;
+      });
+
+    // Clear.
+    document.getElementById('clearBtn')
+      .addEventListener('click', function() {
+        if (uploading) return;
+
+        saveHistory();
+        clearCanvasPixels();
+
+        hasDrawing = false;
+      });
+
+    // Create a smaller PNG for upload without resizing the visible canvas.
+    function makeUploadImage() {
+      var maxSide = 1200;
+
+      var scale = Math.min(
+        1,
+        maxSide / Math.max(canvas.width, canvas.height)
+      );
+
+      var output = document.createElement('canvas');
+
+      output.width = Math.max(
+        1,
+        Math.round(canvas.width * scale)
+      );
+
+      output.height = Math.max(
+        1,
+        Math.round(canvas.height * scale)
+      );
+
+      var outputCtx = output.getContext('2d');
+
+      outputCtx.fillStyle = '#ffffff';
+      outputCtx.fillRect(
+        0, 0,
+        output.width,
+        output.height
+      );
+
+      outputCtx.drawImage(
+        canvas,
+        0, 0,
+        output.width,
+        output.height
+      );
+
+      return output.toDataURL('image/png');
+    }
+
+    // Upload.
+    submitBtn.addEventListener('click', function() {
+      if (uploading) return;
+
+      var name = signerName.value.trim();
+
+      if (!name) {
+        var wrap = document.getElementById('nameWrap');
+
+        wrap.classList.remove('error-shake');
+
+        void wrap.offsetWidth;
+
+        wrap.classList.add('error-shake');
+        signerName.focus();
+
+        return;
+      }
+
+      if (
+        typeof google === 'undefined' ||
+        !google.script ||
+        !google.script.run
+      ) {
+        alert('Upload is only available on MELBOOK.');
+        return;
+      }
+
+      uploading = true;
+      submitBtn.disabled = true;
+
+      document.getElementById('uploadSvg')
+        .classList.add('hidden');
+
+      document.getElementById('spinnerSvg')
+        .classList.remove('hidden');
+
+      // Allow the loading spinner to render before PNG encoding.
+      window.setTimeout(function() {
+        var imageData;
+
+        try {
+          imageData = makeUploadImage();
+        } catch (error) {
+          resetUploadState();
+          alert('Unable to prepare drawing.');
+          return;
+        }
+
+        google.script.run
+          .withSuccessHandler(function(result) {
+            resetUploadState();
+
+            if (!result || result.status !== 'ok') {
+              alert('Upload was not confirmed. Please try again.');
+              return;
+            }
+
+            showStage(3);
+          })
+          .withFailureHandler(function(error) {
+            resetUploadState();
+
+            alert(
+              'Upload failed. Please try again. ' +
+              (error && error.message ? error.message : '')
+            );
+          })
+          .uploadToDrive(
+            imageData,
+            name,
+            igInput.value.trim()
+          );
+      }, 50);
+    });
+
+    function resetUploadState() {
+      uploading = false;
+      submitBtn.disabled = false;
+
+      document.getElementById('uploadSvg')
+        .classList.remove('hidden');
+
+      document.getElementById('spinnerSvg')
+        .classList.add('hidden');
+    }
+
+    // Return to a fresh drawing without reloading the website.
+    document.getElementById('drawAgainBtn')
+      .addEventListener('click', function() {
+        signerName.value = '';
+        igInput.value = '';
+
+        historyStack = [];
+        hasDrawing = false;
+        drawing = false;
+
+        currentColor = '#111111';
+        currentSize = 5;
+        eraserMode = false;
+
+        document.querySelectorAll('.xp-swatch')
+          .forEach(function(button) {
+            button.classList.toggle(
+              'swatch-selected',
+              button.dataset.color === '#111111'
+            );
+          });
+
+        document.querySelectorAll('.xp-size-btn')
+          .forEach(function(button) {
+            button.classList.toggle(
+              'btn-depressed',
+              Number(button.dataset.size) === 5
+            );
+          });
+
+        document.getElementById('eraserBtn')
+          .classList.remove('btn-depressed');
+
+        enterDrawing();
+      });
+
+  </script>
+</body>
+</html>
