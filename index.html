@@ -8,7 +8,11 @@
 <link rel="canonical" href="https://melbook.online/">
 <link rel="icon" type="image/png" href="/favicon.png">
 <link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<link rel="manifest" href="/manifest.json">
+<link rel="manifest" href="/manifest.json?v=2">
+<meta name="theme-color" content="#e8e0d0">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MELBOOK — Draw Something | The Book of Melbourne">
 <meta property="og:description" content="A free online drawing board. Draw something, tell us who you are and how you are — one page, one person, from all around the world.">
@@ -40,7 +44,7 @@
     align-items: center;
     justify-content: center;
     padding: 14px;
-    background: #e8e0d0 url("bg.jpg") center center / cover no-repeat;
+    background: #e8e0d0 center center / cover no-repeat;
     color: #1a1a1a;
   }
   .page { width: min(560px, 100%); }
@@ -192,6 +196,13 @@
 </style>
 </head>
 <body>
+<script>
+  (function setRandomBackground() {
+    var ids = ['17zMlduNFRjRIYZICKMRlGMIwoX5TgKpE','1DiVemc6pxaT4REkvfK_Lc7aQkgatKgsS','1UFVdNyiHIuSFYu69UAcpfRD_uhC4iqj-','1dCegXBE8wXeapMPmVC-lfAtXjorq3GZg','1N2m6BxpkXcgmRlHeoORTYGjK_6VQ9nKu','1bM9vT73muiVO5HxICfEhZ4OD0HsdLEKQ','1rBUJ3YYtBs8UuYvW-zFSQjOYan09nHa9','16QxKM0_F3vJwoejQgNB6OXeJ0AaXfZyo','1y_xZSXOEeVMqpHniMOZoQ8dLSsrlY0yz','1Rblcr6eqHqfovO5MAeNZxCWvL5SQtA8T','1fPX7S7OTXzkx017s9w5D0YfX4peA-RRB','1ajISDRSSt2fO8I9XjHJpzVYoUjZ5Lx0J','1yV1TpEFtEcVXlFRuV8q4n9r9ihU7yfY3','19I0OHtlm20CHysyFmrnRmg2oZP4aosxd','1_eQ2buUxIraq_4mR3LHKzSjwGKRPaLGK','1JWNAfmhIYpdBh0ECPkXXthPc3KxGa9Qk'];
+    var id = ids[Math.floor(Math.random() * ids.length)];
+    document.body.style.backgroundImage = 'url("https://drive.google.com/thumbnail?id=' + id + '&sz=w1600")';
+  })();
+</script>
   <div class="page">
     <div class="xp-window">
       <div class="xp-titlebar">
