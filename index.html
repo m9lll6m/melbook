@@ -304,9 +304,9 @@
       // 2. cache the two tiny wrapper pages (a few KB, cacheable)
       addLink('prefetch', 'draw.html');
       addLink('prefetch', 'gallery.html');
-      // 3. warm the apps themselves (skip on data-saver / very slow links)
+      // 3. warm the apps themselves (skip on data-saver / mobile data / very slow links)
       var conn = (navigator && navigator.connection) || {};
-      if (conn.saveData || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g') return;
+      if (conn.saveData || conn.type === 'cellular' || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g') return;
       warmFrame(BOARD_EXEC, 10000);
       setTimeout(function () { warmFrame(GALLERY_EXEC, 25000); }, 1000);
     }
