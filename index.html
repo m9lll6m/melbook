@@ -258,5 +258,79 @@
     }
   })();
 </script>
+<script>
+  /* MELBOOK background preload (2026-12-04): the drawing board and the
+     gallery take a few seconds to open, so warm them up here AFTER this
+     landing page has fully loaded and the browser is idle. Nothing here
+     changes how the landing page looks, and nothing runs while it is still
+     loading. Each hidden frame is removed after it has warmed up, so no
+     timer keeps running in the background. Skipped on data-saver / very
+     slow connections. */
+  (function preloadMelbookApps() {
+    var BOARD_EXEC = 'https://script.google.com/macros/s/AKfycbxiaNRj9zdNR--y9nTD_t8q-_iRZv5BVkrr0TmfBXkzinvnCuTgTxSMdxanbKiUWfdydw/exec';
+    var GALLERY_EXEC = 'https://script.google.com/macros/s/AKfycbxE-IauhqtEsy6LJY4LaTJs46DNGm7g_jd0-HIh_8Xw2PJQll7lSLynst0LmuAax323/exec';
+    var started = false;
+
+    function addLink(rel, href) {
+      var l = document.createElement('link');
+      l.rel = rel;
+      l.href = href;
+      document.head.appendChild(l);
+    }
+
+    function warmFrame(src, dwellMs) {
+      var f = document.createElement('iframe');
+      f.src = src;
+      f.setAttribute('aria-hidden', 'true');
+      f.tabIndex = -1;
+      f.style.cssText = 'position:absolute;width:0;height:0;border:0;visibility:hidden;';
+      var done = false;
+      function remove() {
+        if (done) return;
+        done = true;
+        if (f.parentNode) f.parentNode.removeChild(f);
+      }
+      f.addEventListener('load', function () { setTimeout(remove, dwellMs); });
+      // safety: never leave it longer than dwell + 30s, even if load never fires
+      setTimeout(remove, dwellMs + 30000);
+      document.body.appendChild(f);
+    }
+
+    function start() {
+      if (started) return;
+      started = true;
+      // 1. open connections to the origins the apps need (DNS + TLS only)
+      ['https://script.google.com', 'https://drive.google.com', 'https://lh3.googleusercontent.com', 'https://fonts.gstatic.com'].forEach(function (o) { addLink('preconnect', o); });
+      // 2. cache the two tiny wrapper pages (a few KB, cacheable)
+      addLink('prefetch', 'draw.html');
+      addLink('prefetch', 'gallery.html');
+      // 3. warm the apps themselves (skip on data-saver / very slow links)
+      var conn = (navigator && navigator.connection) || {};
+      if (conn.saveData || conn.effectiveType === 'slow-2g' || conn.effectiveType === '2g') return;
+      warmFrame(BOARD_EXEC, 10000);
+      setTimeout(function () { warmFrame(GALLERY_EXEC, 25000); }, 1000);
+    }
+
+    function whenReady() {
+      if (document.visibilityState === 'visible') {
+        if ('requestIdleCallback' in window) {
+          requestIdleCallback(function () { setTimeout(start, 400); }, { timeout: 4000 });
+        } else {
+          setTimeout(start, 1200);
+        }
+      } else {
+        document.addEventListener('visibilitychange', function onVis() {
+          if (document.visibilityState === 'visible') {
+            document.removeEventListener('visibilitychange', onVis);
+            whenReady();
+          }
+        });
+      }
+    }
+
+    if (document.readyState === 'complete') { whenReady(); }
+    else { window.addEventListener('load', whenReady); }
+  })();
+</script>
 </body>
 </html>
